@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Kabrel Lemofack — Dev Full-Stack</title>
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Bricolage+Grotesque:wght@300;400;500;600;700;800&family=Fira+Code:wght@300;400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+<style>
+:root {
+  --bg: #060608;
+  --bg2: #0c0c10;
+  --surface: #12121a;
+  --surface2: #1a1a26;
+  --surface3: #22223a;
+  --accent: #6ee7f7;
+  --accent2: #a78bfa;
+  --accent3: #fbbf24;
+  --accent4: #34d399;
+  --text: #eeeef5;
+  --text-dim: #7070a0;
+  --text-mid: #aaaacc;
+  --border: rgba(255,255,255,0.06);
+  --border2: rgba(110,231,247,0.12);
+  --radius: 18px;
+  --font-display: 'Clash Display', sans-serif;
+  --font-body: 'Bricolage Grotesque', sans-serif;
+  --font-mono: 'Fira Code', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* NOISE OVERLAY */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 9998; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  opacity: 0.4;
+}
+
+/* CURSOR */
+#cursor-dot, #cursor-ring {
+  position: fixed; border-radius: 50%;
+  pointer-events: none; z-index: 99999;
+  transform: translate(-50%,-50%);
+}
+#cursor-dot {
+  width: 6px; height: 6px;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+  transition: transform 0.1s, background 0.2s;
+}
+#cursor-ring {
+  width: 32px; height: 32px;
+  border: 1.5px solid rgba(110,231,247,0.5);
+  transition: width 0.25s, height 0.25s, opacity 0.25s, border-color 0.25s;
+}
+.cursor-hover #cursor-ring {
+  width: 52px; height: 52px;
+  border-color: var(--accent);
+  opacity: 0.8;
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: linear-gradient(var(--accent2), var(--accent)); border-radius: 2px; }
+
+/* PROGRESS BAR */
+#progress-bar {
+  position: fixed; top: 0; left: 0; height: 2px; z-index: 1000;
+  background: linear-gradient(90deg, var(--accent2), var(--accent), var(--accent3));
+  transition: width 0.1s linear;
+  box-shadow: 0 0 8px var(--accent);
+}
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 22px 64px;
+  background: rgba(6,6,8,0.7);
+  backdrop-filter: blur(24px);
+  border-bottom: 1px solid var(--border);
+  transition: padding 0.3s, background 0.3s;
+}
+nav.scrolled {
+  padding: 14px 64px;
+  background: rgba(6,6,8,0.92);
+}
+.nav-logo {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+  display: flex; align-items: center; gap: 10px;
+}
+.nav-logo-mark {
+  width: 32px; height: 32px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.75rem; font-weight: 700; color: #000;
+}
+.nav-links { display: flex; gap: 4px; list-style: none; }
+.nav-links a {
+  font-family: var(--font-mono);
+  font-size: 0.72rem; color: var(--text-dim);
+  text-decoration: none; letter-spacing: 0.04em;
+  padding: 7px 14px; border-radius: 8px;
+  transition: all 0.2s;
+}
+.nav-links a:hover, .nav-links a.active {
+  color: var(--text); background: var(--surface);
+}
+.nav-right { display: flex; align-items: center; gap: 12px; }
+.nav-status {
+  display: flex; align-items: center; gap: 7px;
+  font-family: var(--font-mono); font-size: 0.68rem;
+  color: var(--accent4); padding: 6px 12px;
+  background: rgba(52,211,153,0.07);
+  border: 1px solid rgba(52,211,153,0.15);
+  border-radius: 100px;
+}
+.nav-status-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent4);
+  animation: blink 2s ease-in-out infinite;
+}
+@keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.2;} }
+.btn-cv-nav {
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px 20px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent2), var(--accent));
+  color: #000; font-family: var(--font-mono);
+  font-size: 0.72rem; font-weight: 600;
+  text-decoration: none; cursor: none;
+  transition: all 0.25s; border: none;
+  box-shadow: 0 4px 20px rgba(167,139,250,0.25);
+}
+.btn-cv-nav:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(167,139,250,0.4); }
+
+/* HERO */
+#hero {
+  min-height: 100vh;
+  display: flex; align-items: center;
+  padding: 130px 64px 80px;
+  position: relative; overflow: hidden;
+}
+.hero-bg-grid {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(110,231,247,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(110,231,247,0.04) 1px, transparent 1px);
+  background-size: 50px 50px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, black 20%, transparent 80%);
+}
+.hero-orb {
+  position: absolute; border-radius: 50%; pointer-events: none;
+  filter: blur(90px);
+}
+.orb1 {
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(167,139,250,0.18), transparent 70%);
+  top: -200px; right: -100px;
+  animation: orbFloat1 12s ease-in-out infinite;
+}
+.orb2 {
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(110,231,247,0.12), transparent 70%);
+  bottom: 0; left: 50px;
+  animation: orbFloat2 10s ease-in-out infinite;
+}
+.orb3 {
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(251,191,36,0.07), transparent 70%);
+  top: 40%; left: 40%;
+  animation: orbFloat3 14s ease-in-out infinite;
+}
+@keyframes orbFloat1 { 0%,100%{transform:translate(0,0);} 50%{transform:translate(-40px,40px);} }
+@keyframes orbFloat2 { 0%,100%{transform:translate(0,0);} 50%{transform:translate(30px,-30px);} }
+@keyframes orbFloat3 { 0%,100%{transform:translate(0,0) scale(1);} 50%{transform:translate(-20px,20px) scale(1.1);} }
+
+.hero-layout {
+  position: relative; z-index: 1;
+  display: grid; grid-template-columns: 1fr 1fr;
+  align-items: center; gap: 80px;
+  width: 100%; max-width: 1200px; margin: 0 auto;
+}
+.hero-left {}
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: var(--font-mono); font-size: 0.72rem;
+  color: var(--accent); letter-spacing: 0.1em;
+  background: rgba(110,231,247,0.06);
+  border: 1px solid rgba(110,231,247,0.15);
+  padding: 7px 14px; border-radius: 100px;
+  margin-bottom: 28px;
+  animation: fadeUp 0.6s ease both;
+}
+.eyebrow-tag { color: var(--text-dim); }
+.hero-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.8rem, 5.5vw, 5.2rem);
+  line-height: 1.02; letter-spacing: -0.03em;
+  margin-bottom: 12px;
+  animation: fadeUp 0.6s 0.1s ease both;
+}
+.hero-name .line1 { display: block; }
+.hero-name .line2 {
+  display: block;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-typewriter {
+  font-family: var(--font-mono); font-size: 1rem;
+  color: var(--text-dim); margin-bottom: 28px;
+  min-height: 28px;
+  animation: fadeUp 0.6s 0.2s ease both;
+}
+.typewriter-cursor {
+  display: inline-block;
+  background: var(--accent); width: 2px; height: 1.1em;
+  vertical-align: text-bottom; margin-left: 2px;
+  animation: blink 0.8s step-end infinite;
+}
+.hero-desc {
+  font-size: 1rem; line-height: 1.75;
+  color: var(--text-mid); max-width: 460px;
+  margin-bottom: 44px;
+  animation: fadeUp 0.6s 0.3s ease both;
+}
+.hero-cta-row {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  animation: fadeUp 0.6s 0.4s ease both;
+}
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 14px 28px; border-radius: 12px;
+  background: linear-gradient(135deg, var(--accent2), var(--accent));
+  color: #000; font-family: var(--font-body);
+  font-weight: 700; font-size: 0.9rem;
+  text-decoration: none; cursor: none;
+  transition: all 0.25s;
+  box-shadow: 0 4px 24px rgba(167,139,250,0.3);
+  border: none;
+}
+.btn-primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 40px rgba(167,139,250,0.45);
+}
+.btn-secondary {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 14px 28px; border-radius: 12px;
+  background: transparent;
+  color: var(--text); font-family: var(--font-body);
+  font-weight: 600; font-size: 0.9rem;
+  text-decoration: none; cursor: none;
+  border: 1px solid var(--border2);
+  transition: all 0.25s;
+}
+.btn-secondary:hover {
+  background: var(--surface);
+  border-color: rgba(110,231,247,0.3);
+}
+
+/* CV DOWNLOAD BUTTON — SPECIAL */
+.btn-cv-download {
+  position: relative; overflow: hidden;
+  display: inline-flex; align-items: center; gap: 12px;
+  padding: 14px 32px; border-radius: 12px;
+  background: var(--surface2);
+  border: 1px solid rgba(251,191,36,0.25);
+  color: var(--text); font-family: var(--font-body);
+  font-weight: 600; font-size: 0.9rem;
+  text-decoration: none; cursor: none;
+  transition: all 0.3s;
+}
+.btn-cv-download::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(251,191,36,0.1), rgba(167,139,250,0.1));
+  opacity: 0; transition: opacity 0.3s;
+}
+.btn-cv-download:hover::before { opacity: 1; }
+.btn-cv-download:hover { border-color: rgba(251,191,36,0.5); transform: translateY(-2px); }
+.btn-cv-icon {
+  width: 32px; height: 32px;
+  background: linear-gradient(135deg, var(--accent3), rgba(251,191,36,0.6));
+  border-radius: 8px; display: flex; align-items: center; justify-content: center;
+  font-size: 0.8rem; color: #000; flex-shrink: 0;
+}
+.btn-cv-text { display: flex; flex-direction: column; line-height: 1.2; }
+.btn-cv-text .cv-label { font-size: 0.68rem; color: var(--text-dim); font-family: var(--font-mono); }
+.btn-cv-text .cv-title { font-size: 0.88rem; }
+
+/* HERO RIGHT — PROFILE CARD */
+.hero-right {
+  display: flex; justify-content: center;
+  animation: fadeUp 0.6s 0.5s ease both;
+}
+.profile-card {
+  width: 340px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px; overflow: hidden;
+  position: relative;
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.04), 0 40px 80px rgba(0,0,0,0.5);
+}
+.profile-card-top {
+  padding: 32px 24px 20px;
+  background: linear-gradient(135deg, rgba(167,139,250,0.08), rgba(110,231,247,0.05));
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 20px;
+}
+.profile-avatar {
+  width: 72px; height: 72px; border-radius: 16px;
+  background: linear-gradient(135deg, var(--accent2), var(--accent));
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-size: 1.8rem; color: #000;
+  font-weight: 700; flex-shrink: 0;
+  position: relative;
+}
+.profile-avatar-badge {
+  position: absolute; bottom: -4px; right: -4px;
+  width: 20px; height: 20px; border-radius: 6px;
+  background: var(--accent4); border: 2px solid var(--surface);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.55rem; color: #000;
+}
+.profile-info-name {
+  font-family: var(--font-display); font-weight: 600; font-size: 1.05rem;
+  margin-bottom: 4px;
+}
+.profile-info-role {
+  font-family: var(--font-mono); font-size: 0.7rem; color: var(--accent);
+}
+.profile-card-body { padding: 20px 24px; }
+.profile-stat-row {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 10px; margin-bottom: 20px;
+}
+.profile-stat {
+  background: var(--bg2); border-radius: 12px; padding: 12px;
+  text-align: center; border: 1px solid var(--border);
+}
+.profile-stat-val {
+  font-family: var(--font-display); font-size: 1.4rem; font-weight: 700;
+  color: var(--accent); display: block;
+}
+.profile-stat-lbl {
+  font-family: var(--font-mono); font-size: 0.6rem; color: var(--text-dim);
+  text-transform: uppercase; letter-spacing: 0.06em;
+}
+.profile-tech-chips {
+  display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 20px;
+}
+.tech-chip {
+  font-family: var(--font-mono); font-size: 0.66rem;
+  padding: 5px 11px; border-radius: 100px;
+  border: 1px solid var(--border);
+  color: var(--text-mid); background: var(--bg2);
+  transition: all 0.2s;
+}
+.tech-chip:hover {
+  border-color: var(--accent2); color: var(--accent2);
+  background: rgba(167,139,250,0.07);
+}
+.profile-card-footer {
+  padding: 16px 24px;
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  font-family: var(--font-mono); font-size: 0.68rem; color: var(--text-dim);
+}
+.profile-loc { display: flex; align-items: center; gap: 6px; }
+.profile-social-links { display: flex; gap: 8px; }
+.profile-social-links a {
+  width: 28px; height: 28px; border-radius: 8px;
+  background: var(--bg2); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-dim); font-size: 0.72rem;
+  text-decoration: none; cursor: none;
+  transition: all 0.2s;
+}
+.profile-social-links a:hover { background: var(--surface2); color: var(--accent); border-color: var(--accent2); }
+
+/* REVEAL */
+.reveal {
+  opacity: 0; transform: translateY(28px);
+  transition: opacity 0.65s cubic-bezier(0.16,1,0.3,1), transform 0.65s cubic-bezier(0.16,1,0.3,1);
+}
+.reveal.visible { opacity: 1; transform: none; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* SECTIONS */
+section {
+  padding: 110px 64px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.section-header { margin-bottom: 64px; }
+.section-eyebrow {
+  font-family: var(--font-mono); font-size: 0.7rem;
+  color: var(--accent2); letter-spacing: 0.12em;
+  text-transform: uppercase; margin-bottom: 12px;
+  display: flex; align-items: center; gap: 10px;
+}
+.section-eyebrow::before {
+  content: ''; width: 28px; height: 1px; background: var(--accent2);
+}
+.section-title {
+  font-family: var(--font-display); font-weight: 700;
+  font-size: clamp(2rem, 4vw, 3rem);
+  letter-spacing: -0.025em; line-height: 1.1;
+}
+.section-sub {
+  font-size: 1rem; color: var(--text-mid); margin-top: 12px;
+  max-width: 500px; line-height: 1.7;
+}
+
+/* ABOUT / SKILLS */
+#skills .skills-layout {
+  display: grid; grid-template-columns: 1fr 1.2fr; gap: 64px; align-items: start;
+}
+.skills-left-text p {
+  font-size: 1rem; line-height: 1.8; color: var(--text-mid);
+  margin-bottom: 16px;
+}
+.skills-left-text p strong { color: var(--text); }
+.available-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  margin-top: 24px; padding: 10px 18px; border-radius: 12px;
+  background: rgba(52,211,153,0.06); border: 1px solid rgba(52,211,153,0.15);
+  font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent4);
+}
+.skills-right {}
+.skill-category { margin-bottom: 28px; }
+.skill-category-label {
+  font-family: var(--font-mono); font-size: 0.68rem;
+  color: var(--text-dim); letter-spacing: 0.1em;
+  text-transform: uppercase; margin-bottom: 12px;
+}
+.skill-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.skill-pill {
+  display: flex; align-items: center; gap: 7px;
+  padding: 7px 14px; border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-family: var(--font-mono); font-size: 0.72rem;
+  color: var(--text-mid);
+  transition: all 0.2s; cursor: default;
+}
+.skill-pill:hover {
+  border-color: var(--accent2);
+  background: var(--surface2);
+  color: var(--text);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(167,139,250,0.15);
+}
+.skill-pill .dot-color {
+  width: 6px; height: 6px; border-radius: 50%;
+}
+
+/* EXPERIENCE */
+#experience { padding-top: 0; }
+.timeline {
+  position: relative;
+  padding-left: 32px;
+}
+.timeline::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+  width: 1px; background: linear-gradient(to bottom, transparent, var(--border2), var(--border2), transparent);
+}
+.timeline-item {
+  position: relative; margin-bottom: 48px;
+  padding: 28px 28px 28px 28px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: all 0.3s;
+}
+.timeline-item:hover {
+  border-color: rgba(110,231,247,0.15);
+  background: var(--surface2);
+  transform: translateX(4px);
+  box-shadow: -4px 0 20px rgba(110,231,247,0.05), 0 8px 32px rgba(0,0,0,0.3);
+}
+.timeline-dot {
+  position: absolute; left: -40px; top: 32px;
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--bg);
+  border: 2px solid var(--accent2);
+  display: flex; align-items: center; justify-content: center;
+}
+.timeline-dot::after {
+  content: ''; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent2);
+}
+.timeline-item.current .timeline-dot {
+  border-color: var(--accent4); animation: glowPulse 2s ease-in-out infinite;
+}
+.timeline-item.current .timeline-dot::after { background: var(--accent4); }
+@keyframes glowPulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(52,211,153,0.4); }
+  50% { box-shadow: 0 0 0 6px rgba(52,211,153,0); }
+}
+.timeline-head {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 16px; flex-wrap: wrap; margin-bottom: 12px;
+}
+.timeline-company { font-family: var(--font-mono); font-size: 0.7rem; color: var(--accent); margin-bottom: 4px; }
+.timeline-role { font-family: var(--font-display); font-weight: 600; font-size: 1.1rem; }
+.timeline-meta {
+  display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
+  flex-shrink: 0;
+}
+.timeline-badge {
+  font-family: var(--font-mono); font-size: 0.64rem;
+  padding: 4px 10px; border-radius: 100px;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+}
+.timeline-badge.current { border-color: rgba(52,211,153,0.3); color: var(--accent4); background: rgba(52,211,153,0.05); }
+.timeline-badge.stage { border-color: rgba(110,231,247,0.2); color: var(--accent); }
+.timeline-date { font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-dim); }
+.timeline-desc { font-size: 0.9rem; color: var(--text-mid); line-height: 1.7; margin-bottom: 14px; }
+.timeline-tasks { list-style: none; }
+.timeline-tasks li {
+  display: flex; align-items: flex-start; gap: 10px;
+  font-size: 0.85rem; color: var(--text-mid);
+  padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.03);
+}
+.timeline-tasks li::before { content: '▸'; color: var(--accent); flex-shrink: 0; margin-top: 1px; }
+.timeline-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.tl-tag {
+  font-family: var(--font-mono); font-size: 0.63rem;
+  padding: 4px 10px; border-radius: 8px;
+  background: var(--surface3); color: var(--text-mid);
+  border: 1px solid var(--border);
+}
+
+/* PROJECTS */
+.projects-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+}
+.project-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: all 0.3s;
+  display: flex; flex-direction: column;
+  cursor: none;
+}
+.project-card:hover {
+  border-color: rgba(110,231,247,0.15);
+  transform: translateY(-6px);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+}
+.project-card.featured {
+  grid-column: 1 / -1;
+  display: grid; grid-template-columns: 1fr 1.2fr;
+}
+.project-visual {
+  height: 200px; position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+.project-card.featured .project-visual { height: auto; min-height: 220px; }
+.project-visual-emoji {
+  font-size: 3.5rem; position: relative; z-index: 1;
+  filter: drop-shadow(0 0 30px rgba(255,255,255,0.3));
+}
+.project-body { padding: 24px; flex: 1; display: flex; flex-direction: column; }
+.project-category {
+  font-family: var(--font-mono); font-size: 0.65rem;
+  color: var(--text-dim); letter-spacing: 0.1em;
+  text-transform: uppercase; margin-bottom: 8px;
+}
+.project-title {
+  font-family: var(--font-display); font-weight: 600;
+  font-size: 1.1rem; margin-bottom: 10px;
+}
+.project-desc { font-size: 0.88rem; color: var(--text-mid); line-height: 1.7; flex: 1; }
+.project-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 20px; flex-wrap: wrap; gap: 10px;
+}
+.project-stack-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.project-chip {
+  font-family: var(--font-mono); font-size: 0.62rem;
+  padding: 3px 9px; border-radius: 6px;
+  background: var(--bg); border: 1px solid var(--border);
+  color: var(--text-dim);
+}
+.project-links { display: flex; gap: 8px; }
+.project-link {
+  display: flex; align-items: center; gap: 6px;
+  font-family: var(--font-mono); font-size: 0.7rem;
+  color: var(--text-mid); text-decoration: none; cursor: none;
+  padding: 6px 12px; border-radius: 8px;
+  border: 1px solid var(--border);
+  transition: all 0.2s;
+}
+.project-link:hover { color: var(--accent); border-color: rgba(110,231,247,0.3); }
+
+/* EDUCATION */
+.edu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+.edu-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 28px;
+  transition: all 0.3s; position: relative; overflow: hidden;
+}
+.edu-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent2), var(--accent));
+  transform: scaleX(0); transition: transform 0.3s;
+  transform-origin: left;
+}
+.edu-card:hover::before { transform: scaleX(1); }
+.edu-card:hover { border-color: rgba(110,231,247,0.12); transform: translateY(-4px); }
+.edu-icon { font-size: 2rem; margin-bottom: 16px; }
+.edu-school { font-family: var(--font-display); font-weight: 600; font-size: 1rem; margin-bottom: 4px; }
+.edu-degree { font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent); margin-bottom: 8px; }
+.edu-period { font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-dim); }
+
+/* CONTACT */
+#contact { position: relative; overflow: hidden; }
+.contact-glow {
+  position: absolute; left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  width: 600px; height: 400px;
+  background: radial-gradient(ellipse, rgba(167,139,250,0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+.contact-layout {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 64px;
+  position: relative; z-index: 1;
+}
+.contact-left {}
+.contact-headline {
+  font-family: var(--font-display); font-weight: 700;
+  font-size: clamp(2rem, 3.5vw, 2.8rem);
+  letter-spacing: -0.025em; margin-bottom: 20px;
+}
+.contact-headline em {
+  font-style: normal;
+  background: linear-gradient(90deg, var(--accent2), var(--accent));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.contact-text { font-size: 0.97rem; color: var(--text-mid); line-height: 1.75; margin-bottom: 36px; }
+.contact-info-list { display: flex; flex-direction: column; gap: 16px; }
+.contact-info-item {
+  display: flex; align-items: center; gap: 14px;
+  font-size: 0.9rem; color: var(--text-mid);
+}
+.contact-info-icon {
+  width: 40px; height: 40px; border-radius: 12px;
+  background: var(--surface); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--accent); flex-shrink: 0;
+}
+.contact-right { display: flex; flex-direction: column; gap: 14px; justify-content: center; }
+.contact-action-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 24px;
+  display: flex; align-items: center; gap: 18px;
+  text-decoration: none; cursor: none;
+  transition: all 0.3s;
+}
+.contact-action-card:hover {
+  border-color: rgba(110,231,247,0.2);
+  transform: translateX(6px);
+  background: var(--surface2);
+}
+.action-icon {
+  width: 48px; height: 48px; border-radius: 14px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem;
+}
+.action-info {}
+.action-label { font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-dim); margin-bottom: 3px; }
+.action-value { font-weight: 600; font-size: 0.9rem; color: var(--text); }
+
+/* BIG CV DOWNLOAD SECTION */
+.cv-download-section {
+  margin: 0 64px 0;
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 0 64px 80px;
+}
+.cv-download-card {
+  background: linear-gradient(135deg, var(--surface), var(--surface2));
+  border: 1px solid var(--border2);
+  border-radius: 24px; padding: 48px;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 40px; flex-wrap: wrap;
+  position: relative; overflow: hidden;
+}
+.cv-download-card::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(167,139,250,0.04), rgba(110,231,247,0.03));
+  pointer-events: none;
+}
+.cv-download-left {}
+.cv-download-eyebrow {
+  font-family: var(--font-mono); font-size: 0.7rem;
+  color: var(--accent3); letter-spacing: 0.1em;
+  text-transform: uppercase; margin-bottom: 10px;
+}
+.cv-download-title {
+  font-family: var(--font-display); font-weight: 700;
+  font-size: 1.8rem; letter-spacing: -0.02em;
+  margin-bottom: 10px;
+}
+.cv-download-sub { font-size: 0.9rem; color: var(--text-mid); max-width: 380px; line-height: 1.7; }
+.cv-download-right {}
+.btn-download-cv {
+  display: inline-flex; align-items: center; gap: 14px;
+  padding: 16px 32px; border-radius: 14px;
+  background: linear-gradient(135deg, rgba(251,191,36,0.15), rgba(167,139,250,0.1));
+  border: 1px solid rgba(251,191,36,0.3);
+  color: var(--text); font-family: var(--font-body);
+  font-weight: 600; font-size: 0.95rem;
+  text-decoration: none; cursor: none;
+  transition: all 0.3s;
+  position: relative; overflow: hidden;
+}
+.btn-download-cv::after {
+  content: '';
+  position: absolute; left: -100%; top: 0; width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+  transition: left 0.5s;
+}
+.btn-download-cv:hover::after { left: 100%; }
+.btn-download-cv:hover {
+  border-color: rgba(251,191,36,0.5);
+  transform: translateY(-3px);
+  box-shadow: 0 12px 40px rgba(251,191,36,0.15);
+}
+.btn-download-cv-icon {
+  width: 44px; height: 44px; border-radius: 12px;
+  background: linear-gradient(135deg, var(--accent3), rgba(251,191,36,0.6));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem; color: #000;
+}
+.cv-meta {
+  display: flex; gap: 20px; margin-top: 12px; flex-wrap: wrap;
+}
+.cv-meta-item {
+  display: flex; align-items: center; gap: 6px;
+  font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-dim);
+}
+.cv-meta-item i { color: var(--accent4); }
+
+/* FOOTER */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 28px 64px;
+  display: flex; align-items: center; justify-content: space-between;
+  font-family: var(--font-mono); font-size: 0.68rem; color: var(--text-dim);
+  max-width: 100%;
+}
+
+/* MOBILE MENU BTN */
+.mobile-menu-btn {
+  display: none; flex-direction: column; gap: 5px;
+  cursor: none; padding: 8px; border: none; background: none;
+}
+.mobile-menu-btn span {
+  display: block; width: 22px; height: 1.5px; background: var(--text-dim);
+  transition: all 0.3s;
+}
+
+@media (max-width: 900px) {
+  nav { padding: 16px 24px; }
+  .nav-links, .nav-status { display: none; }
+  .mobile-menu-btn { display: flex; }
+  #hero { padding: 100px 24px 60px; }
+  .hero-layout { grid-template-columns: 1fr; gap: 48px; }
+  .hero-right { display: none; }
+  section { padding: 70px 24px; }
+  #skills .skills-layout { grid-template-columns: 1fr; gap: 40px; }
+  .projects-grid { grid-template-columns: 1fr; }
+  .project-card.featured { grid-column: auto; grid-template-columns: 1fr; }
+  .edu-grid { grid-template-columns: 1fr; }
+  .contact-layout { grid-template-columns: 1fr; gap: 40px; }
+  .cv-download-section { padding: 0 24px 60px; }
+  .cv-download-card { padding: 28px 24px; flex-direction: column; }
+  footer { padding: 24px; flex-direction: column; gap: 8px; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+<div id="progress-bar" style="width:0%"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-logo">
+    <div class="nav-logo-mark">KL</div>
+    Kabrel
+  </div>
+  <ul class="nav-links">
+    <li><a href="#hero">Accueil</a></li>
+    <li><a href="#skills">Compétences</a></li>
+    <li><a href="#experience">Expérience</a></li>
+    <li><a href="#projects">Projets</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="nav-status">
+      <div class="nav-status-dot"></div>
+      Disponible
+    </div>
+    <a href="CV_DEV_LEMOFACK_TSAGUE_KABREL.pdf" download class="btn-cv-nav">
+      <i class="fas fa-download"></i> Télécharger CV
+    </a>
+  </div>
+  <button class="mobile-menu-btn" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- HERO -->
+<section id="hero" style="padding: 130px 64px 80px; max-width:100%;">
+  <div class="hero-bg-grid"></div>
+  <div class="hero-orb orb1"></div>
+  <div class="hero-orb orb2"></div>
+  <div class="hero-orb orb3"></div>
+
+  <div class="hero-layout">
+    <div class="hero-left">
+      <div class="hero-eyebrow">
+        <div class="nav-status-dot"></div>
+        <span class="eyebrow-tag">Bac+4 · E-santé</span>
+        Recherche stage 4 mois
+      </div>
+      <h1 class="hero-name">
+        <span class="line1">Kabrel</span>
+        <span class="line2">Lemofack.</span>
+      </h1>
+      <div class="hero-typewriter" id="typewriter">
+        <span id="typed-text"></span><span class="typewriter-cursor"></span>
+      </div>
+      <p class="hero-desc">
+        Étudiant ingénieur en <strong>E-santé</strong> à 3iL Limoges, passionné par la création d'interfaces, la logique applicative et les solutions numériques qui ont du sens.
+      </p>
+      <div class="hero-cta-row">
+        <a href="#projects" class="btn-primary">
+          <i class="fas fa-rocket"></i> Voir mes projets
+        </a>
+        <a href="CV_DEV_LEMOFACK_TSAGUE_KABREL.pdf" download class="btn-cv-download">
+          <div class="btn-cv-icon"><i class="fas fa-file-pdf"></i></div>
+          <div class="btn-cv-text">
+            <span class="cv-label">Télécharger</span>
+            <span class="cv-title">Mon CV</span>
+          </div>
+          <i class="fas fa-arrow-down" style="margin-left:4px; font-size:0.8rem; color:var(--accent3);"></i>
+        </a>
+        <a href="#contact" class="btn-secondary">
+          <i class="fas fa-paper-plane"></i> Me contacter
+        </a>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <div class="profile-card">
+        <div class="profile-card-top">
+          <div class="profile-avatar">
+            KL
+            <div class="profile-avatar-badge"><i class="fas fa-check"></i></div>
+          </div>
+          <div>
+            <div class="profile-info-name">Kabrel Lemofack</div>
+            <div class="profile-info-role">// Full-Stack · Power Apps</div>
+          </div>
+        </div>
+        <div class="profile-card-body">
+          <div class="profile-stat-row">
+            <div class="profile-stat">
+              <span class="profile-stat-val" data-count="3">0</span>
+              <span class="profile-stat-lbl">Stages</span>
+            </div>
+            <div class="profile-stat">
+              <span class="profile-stat-val" data-count="4">0</span>
+              <span class="profile-stat-lbl">Projets</span>
+            </div>
+            <div class="profile-stat">
+              <span class="profile-stat-val" data-count="2">0</span>
+              <span class="profile-stat-lbl">Ans exp.</span>
+            </div>
+          </div>
+          <div class="profile-tech-chips">
+            <span class="tech-chip">React</span>
+            <span class="tech-chip">Django</span>
+            <span class="tech-chip">Python</span>
+            <span class="tech-chip">Power Apps</span>
+            <span class="tech-chip">PostgreSQL</span>
+            <span class="tech-chip">VueJS</span>
+            <span class="tech-chip">PHP</span>
+            <span class="tech-chip">XR/VR</span>
+          </div>
+        </div>
+        <div class="profile-card-footer">
+          <div class="profile-loc">
+            <i class="fas fa-map-marker-alt" style="color:var(--accent);"></i>
+            Limoges, France
+          </div>
+          <div class="profile-social-links">
+            <a href="https://github.com/Kabrellemofack" target="_blank"><i class="fab fa-github"></i></a>
+            <a href="https://www.linkedin.com/in/kabrel-lemofack" target="_blank"><i class="fab fa-linkedin-in"></i></a>
+            <a href="mailto:Lemofack04@yahoo.com"><i class="fas fa-envelope"></i></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills" style="padding-top:0;">
+  <div class="section-header reveal">
+    <p class="section-eyebrow">Savoir-faire</p>
+    <h2 class="section-title">Compétences techniques</h2>
+    <p class="section-sub">Un stack complet, du front au back, avec une sensibilité pour les données et la sécurité.</p>
+  </div>
+  <div class="skills-layout">
+    <div class="skills-left-text reveal">
+      <p>
+        <strong>Curieux et persévérant</strong>, je m'adapte rapidement aux technologies et aux environnements de travail. Mon parcours en E-santé m'a exposé à des problématiques complexes mêlant développement logiciel, analyse de données et réalité étendue.
+      </p>
+      <p>
+        Je maîtrise l'ensemble de la chaîne applicative — de la conception UX/UI jusqu'au déploiement — avec une sensibilité particulière pour la <strong>qualité du code</strong> et l'<strong>expérience utilisateur</strong>.
+      </p>
+      <div class="available-tag">
+        <div class="nav-status-dot"></div>
+        Disponible pour un stage dès maintenant · 4 mois · Alternance possible
+      </div>
+    </div>
+    <div class="skills-right reveal">
+      <div class="skill-category">
+        <div class="skill-category-label">Front-end</div>
+        <div class="skill-pills">
+          <div class="skill-pill"><span class="dot-color" style="background:#61dafb;"></span>React</div>
+          <div class="skill-pill"><span class="dot-color" style="background:#42b883;"></span>VueJS</div>
+          <div class="skill-pill"><span class="dot-color" style="background:#dd1b16;"></span>Angular</div>
+          <div class="skill-pill"><span class="dot-color" style="background:#e34f26;"></span>HTML/CSS</div>
+          <div class="skill-pill"><span class="dot-color" style="background:#f7df1e;"></span>JavaScript</div>
+          <div class="skill-pill"><span class="dot-color" style="background:#7952b3;"></span>Bootstrap</div>
+        </div>
+      </div>
+      <div class="skill-category">
+        <div class="skill-category-label">Back-end & Base de données</div>
+        <div class="skill-pills">
+          <div class="skill-pill"><span class="dot-color" style="background:#3776ab;"></span>Python</div>
+          <div class="skill-pill"><span class="dot-color" style="background:#777bb4;"></span>PHP</div>
+          <div class="skill-pill"><span class="dot-color" style="background:#ed8b00;"></span>Java</div>
+          <div class="skill-pill"><span class="dot-color" style="background:#339933;"></span>ExpressJS</div>
+          <div class="skill-pill"><span class="dot-color" style="background:#092e20;"></span>Django</div>
+          <div class="skill-pill"><span class="dot-color" style="background:#336791;"></span>PostgreSQL</div>
+          <div class="skill-pill"><span class="dot-color" style="background:#4479a1;"></span>MySQL</div>
+          <div class="skill-pill"><span class="dot-color" style="background:#f29111;"></span>Oracle</div>
+        </div>
+      </div>
+      <div class="skill-category">
+        <div class="skill-category-label">Data & Low-Code</div>
+        <div class="skill-pills">
+          <div class="skill-pill"><span class="dot-color" style="background:#f2c811;"></span>Power BI</div>
+          <div class="skill-pill"><span class="dot-color" style="background:#e8762c;"></span>Tableau</div>
+          <div class="skill-pill"><span class="dot-color" style="background:#742774;"></span>Power Apps</div>
+          <div class="skill-pill"><span class="dot-color" style="background:#e25444;"></span>Spark</div>
+          <div class="skill-pill"><span class="dot-color" style="background:#1e2d3d;"></span>Hadoop</div>
+          <div class="skill-pill"><span class="dot-color" style="background:#6c757d;"></span>Kafka</div>
+        </div>
+      </div>
+      <div class="skill-category">
+        <div class="skill-category-label">Sécurité & Outils</div>
+        <div class="skill-pills">
+          <div class="skill-pill"><span class="dot-color" style="background:#00b4d8;"></span>OWASP ZAP</div>
+          <div class="skill-pill"><span class="dot-color" style="background:#red;"></span>OpenSSL</div>
+          <div class="skill-pill"><span class="dot-color" style="background:#6c757d;"></span>Chiffrement</div>
+          <div class="skill-pill"><span class="dot-color" style="background:#f05033;"></span>Git/GitHub</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-header reveal">
+    <p class="section-eyebrow">Parcours</p>
+    <h2 class="section-title">Expérience professionnelle</h2>
+    <p class="section-sub">Stages et projets qui ont forgé mes compétences en conditions réelles.</p>
+  </div>
+  <div class="timeline">
+
+    <div class="timeline-item current reveal">
+      <div class="timeline-dot"></div>
+      <div class="timeline-head">
+        <div>
+          <div class="timeline-company">3IL Ingénieurs · Limoges</div>
+          <div class="timeline-role">Assistant Développeur — Hrrmonie E-santé</div>
+        </div>
+        <div class="timeline-meta">
+          <span class="timeline-badge current">En cours</span>
+          <span class="timeline-date">Depuis 2026</span>
+        </div>
+      </div>
+      <p class="timeline-desc">Projet E-santé innovant : mesure sans contact des signes vitaux via radar uRAD 24 GHz, traitement des données et visualisation en environnement XR/VR pour le suivi psychologique des patients.</p>
+      <ul class="timeline-tasks">
+        <li>Validation et vérification des données calculées par le radar</li>
+        <li>Implémentation de la réception des données avec Python</li>
+        <li>Importation des données vers casque VR / Hub de stockage</li>
+      </ul>
+      <div class="timeline-tags">
+        <span class="tl-tag">Python</span>
+        <span class="tl-tag">XR/VR</span>
+        <span class="tl-tag">uRAD 24GHz</span>
+        <span class="tl-tag">Data Processing</span>
+        <span class="tl-tag">E-santé</span>
+      </div>
+    </div>
+
+    <div class="timeline-item reveal">
+      <div class="timeline-dot"></div>
+      <div class="timeline-head">
+        <div>
+          <div class="timeline-company">JM Global Transit · En distanciel</div>
+          <div class="timeline-role">Développeur Web Full-Stack</div>
+        </div>
+        <div class="timeline-meta">
+          <span class="timeline-badge stage">Stage</span>
+          <span class="timeline-date">06/2025 – 09/2025</span>
+        </div>
+      </div>
+      <p class="timeline-desc">Conception complète du site web d'une entreprise de logistique et transport international, de la définition du cahier des charges jusqu'au déploiement en production.</p>
+      <ul class="timeline-tasks">
+        <li>Élaboration du cahier des charges et conception UX</li>
+        <li>Développement du site et gestion clients & envois</li>
+        <li>Hébergement et déploiement — <a href="https://jmglobaltransits.com" target="_blank" style="color:var(--accent);text-decoration:none;">jmglobaltransits.com</a></li>
+      </ul>
+      <div class="timeline-tags">
+        <span class="tl-tag">HTML/CSS</span><span class="tl-tag">JavaScript</span>
+        <span class="tl-tag">PHP</span><span class="tl-tag">MySQL</span>
+      </div>
+    </div>
+
+    <div class="timeline-item reveal">
+      <div class="timeline-dot"></div>
+      <div class="timeline-head">
+        <div>
+          <div class="timeline-company">Gyami · Yaoundé, Cameroun</div>
+          <div class="timeline-role">Développeur Full-Stack — E-commerce Textile</div>
+        </div>
+        <div class="timeline-meta">
+          <span class="timeline-badge stage">Stage</span>
+          <span class="timeline-date">05/2024 – 07/2024</span>
+        </div>
+      </div>
+      <p class="timeline-desc">Conception et développement de l'application e-commerce complète de la marque textile Gyami, avec paiement en ligne intégré et gestion des stocks.</p>
+      <ul class="timeline-tasks">
+        <li>Conception de la plateforme e-commerce de A à Z</li>
+        <li>Développement des fonctionnalités de gestion ventes & achats</li>
+        <li>Intégration d'API de paiement en ligne</li>
+        <li>Maintenance et amélioration continue</li>
+      </ul>
+      <div class="timeline-tags">
+        <span class="tl-tag">React</span><span class="tl-tag">Django</span>
+        <span class="tl-tag">PostgreSQL</span><span class="tl-tag">API Paiement</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects" style="padding-top:0;">
+  <div class="section-header reveal">
+    <p class="section-eyebrow">Portfolio</p>
+    <h2 class="section-title">Projets réalisés</h2>
+    <p class="section-sub">Des solutions concrètes construites pour répondre à des besoins réels.</p>
+  </div>
+  <div class="projects-grid">
+
+    <div class="project-card featured reveal">
+      <div class="project-visual" style="background: linear-gradient(135deg, #0d1117 0%, #1a1f36 50%, #0d2137 100%);">
+        <div style="position:absolute;inset:0;background:radial-gradient(circle at 40% 50%, rgba(110,231,247,0.12) 0%, transparent 60%);"></div>
+        <span class="project-visual-emoji">🏥</span>
+      </div>
+      <div class="project-body">
+        <div class="project-category">E-santé · Projet académique</div>
+        <h3 class="project-title">Hrrmonie — Monitoring XR des signes vitaux</h3>
+        <p class="project-desc">Mesure sans contact des signes vitaux d'un patient via radar uRAD 24 GHz. Traitement des données en Python et visualisation immersive dans un environnement de réalité étendue (XR) destiné aux psychologues.</p>
+        <div class="project-footer">
+          <div class="project-stack-chips">
+            <span class="project-chip">Python</span>
+            <span class="project-chip">XR/VR</span>
+            <span class="project-chip">uRAD Radar</span>
+            <span class="project-chip">Data Processing</span>
+          </div>
+          <div class="project-links">
+            <span class="project-link"><i class="fas fa-lock"></i> Confidentiel</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-visual" style="background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);">
+        <div style="position:absolute;inset:0;background:radial-gradient(circle at 60% 40%, rgba(245,158,11,0.15) 0%, transparent 60%);"></div>
+        <span class="project-visual-emoji">🚢</span>
+      </div>
+      <div class="project-body">
+        <div class="project-category">Web · Logistique</div>
+        <h3 class="project-title">JM Global Transits</h3>
+        <p class="project-desc">Site web complet pour une entreprise de transport international — gestion clients, envois, hébergement et déploiement.</p>
+        <div class="project-footer">
+          <div class="project-stack-chips">
+            <span class="project-chip">PHP</span>
+            <span class="project-chip">MySQL</span>
+            <span class="project-chip">JS</span>
+          </div>
+          <div class="project-links">
+            <a href="https://jmglobaltransits.com" target="_blank" class="project-link"><i class="fas fa-external-link-alt"></i> Voir</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-visual" style="background: linear-gradient(135deg, #1a0533, #2d1b69, #1a0533);">
+        <div style="position:absolute;inset:0;background:radial-gradient(circle at 40% 60%, rgba(167,139,250,0.2) 0%, transparent 60%);"></div>
+        <span class="project-visual-emoji">👗</span>
+      </div>
+      <div class="project-body">
+        <div class="project-category">E-commerce · Textile</div>
+        <h3 class="project-title">Gyami — Plateforme e-commerce</h3>
+        <p class="project-desc">Application full-stack pour marque textile camerounaise avec paiement en ligne et gestion des stocks.</p>
+        <div class="project-footer">
+          <div class="project-stack-chips">
+            <span class="project-chip">React</span>
+            <span class="project-chip">Django</span>
+            <span class="project-chip">PostgreSQL</span>
+          </div>
+          <div class="project-links">
+            <a href="https://github.com/Kabrellemofack" target="_blank" class="project-link"><i class="fab fa-github"></i> GitHub</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="project-card" style="grid-column:1/-1;" >
+      <div style="display:grid;grid-template-columns:1fr 1.4fr;">
+        <div class="project-visual" style="background: linear-gradient(135deg, #0f1923, #1a3028, #112218);">
+          <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 50%, rgba(52,211,153,0.15) 0%, transparent 60%);"></div>
+          <span class="project-visual-emoji">✅</span>
+        </div>
+        <div class="project-body">
+          <div class="project-category">Low-Code · Power Apps</div>
+          <h3 class="project-title">Task Manager — Application de gestion de tâches</h3>
+          <p class="project-desc">Application Power Apps complète avec formulaires interactifs, galeries dynamiques et bonnes pratiques UX/UI. Démonstration de la maîtrise du low-code pour des solutions métier rapides.</p>
+          <div class="project-footer">
+            <div class="project-stack-chips">
+              <span class="project-chip">Power Apps</span>
+              <span class="project-chip">UX/UI</span>
+              <span class="project-chip">Low-Code</span>
+            </div>
+            <div class="project-links">
+              <span class="project-link"><i class="fab fa-microsoft"></i> Power Apps</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="education">
+  <div class="section-header reveal">
+    <p class="section-eyebrow">Formation</p>
+    <h2 class="section-title">Parcours académique</h2>
+  </div>
+  <div class="edu-grid">
+    <div class="edu-card reveal">
+      <div class="edu-icon">🎓</div>
+      <div class="edu-school">3iL Ingénieurs — Limoges, France</div>
+      <div class="edu-degree">Cycle Ingénieur · Informatique spécialité E-santé</div>
+      <div class="edu-period">Depuis 2024 · Bac+4 → Bac+5</div>
+    </div>
+    <div class="edu-card reveal">
+      <div class="edu-icon">📐</div>
+      <div class="edu-school">IUC — Douala, Cameroun</div>
+      <div class="edu-degree">Classes Préparatoires Intégrées · Informatique</div>
+      <div class="edu-period">2022 – 2024</div>
+    </div>
+    <div class="edu-card reveal">
+      <div class="edu-icon">🌍</div>
+      <div class="edu-school">Anglais</div>
+      <div class="edu-degree">Niveau courant — pratique personnelle</div>
+      <div class="edu-period">Continu</div>
+    </div>
+    <div class="edu-card reveal">
+      <div class="edu-icon">⚽</div>
+      <div class="edu-school">Centres d'intérêt</div>
+      <div class="edu-degree">Football (Attaquant) · Chant · Danse</div>
+      <div class="edu-period">Esprit d'équipe · Créativité · Énergie</div>
+    </div>
+  </div>
+</section>
+
+<!-- CV DOWNLOAD SECTION -->
+<div class="cv-download-section reveal">
+  <div class="cv-download-card">
+    <div class="cv-download-left">
+      <div class="cv-download-eyebrow">📄 Curriculum Vitæ</div>
+      <div class="cv-download-title">Mon CV complet</div>
+      <p class="cv-download-sub">Retrouvez l'intégralité de mon parcours, mes compétences et mes réalisations dans un document clair et structuré.</p>
+      <div class="cv-meta">
+        <div class="cv-meta-item"><i class="fas fa-file-pdf"></i> Format PDF</div>
+        <div class="cv-meta-item"><i class="fas fa-calendar"></i> Mis à jour 2026</div>
+        <div class="cv-meta-item"><i class="fas fa-language"></i> Français</div>
+      </div>
+    </div>
+    <div class="cv-download-right">
+      <a href="CV_DEV_LEMOFACK_TSAGUE_KABREL.pdf" download class="btn-download-cv">
+        <div class="btn-download-cv-icon"><i class="fas fa-download"></i></div>
+        <div>
+          <div style="font-size:0.7rem; color:var(--text-dim); font-family:var(--font-mono); margin-bottom:2px;">Télécharger</div>
+          <div>CV_Kabrel_Lemofack.pdf</div>
+        </div>
+        <i class="fas fa-chevron-right" style="font-size:0.75rem; color:var(--accent3); margin-left:8px;"></i>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-glow"></div>
+  <div class="contact-layout" style="position:relative;z-index:1;">
+    <div class="contact-left">
+      <div class="section-eyebrow reveal">Contact</div>
+      <h2 class="contact-headline reveal">Travaillons<br><em>ensemble.</em></h2>
+      <p class="contact-text reveal">
+        Je recherche un <strong>stage de 4 mois</strong> avec perspective d'alternance. Curieux, dynamique et motivé, je serai ravi d'échanger sur vos projets et opportunités.
+      </p>
+      <div class="contact-info-list reveal">
+        <div class="contact-info-item">
+          <div class="contact-info-icon"><i class="fas fa-envelope"></i></div>
+          <span>Lemofack04@yahoo.com</span>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-info-icon"><i class="fas fa-phone"></i></div>
+          <span>+33 7 45 97 33 62</span>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-info-icon"><i class="fas fa-map-marker-alt"></i></div>
+          <span>Limoges, France · Mobilité nationale</span>
+        </div>
+      </div>
+    </div>
+    <div class="contact-right reveal">
+      <a href="mailto:Lemofack04@yahoo.com" class="contact-action-card" style="text-decoration:none;">
+        <div class="action-icon" style="background:rgba(110,231,247,0.08); border:1px solid rgba(110,231,247,0.15); color:var(--accent);">
+          <i class="fas fa-envelope"></i>
+        </div>
+        <div class="action-info">
+          <div class="action-label">Email direct</div>
+          <div class="action-value">Lemofack04@yahoo.com</div>
+        </div>
+        <i class="fas fa-arrow-right" style="margin-left:auto; color:var(--text-dim); font-size:0.8rem;"></i>
+      </a>
+      <a href="https://www.linkedin.com/in/kabrel-lemofack" target="_blank" class="contact-action-card" style="text-decoration:none;">
+        <div class="action-icon" style="background:rgba(0,119,181,0.1); border:1px solid rgba(0,119,181,0.2); color:#0077b5;">
+          <i class="fab fa-linkedin-in"></i>
+        </div>
+        <div class="action-info">
+          <div class="action-label">LinkedIn</div>
+          <div class="action-value">kabrel-lemofack</div>
+        </div>
+        <i class="fas fa-arrow-right" style="margin-left:auto; color:var(--text-dim); font-size:0.8rem;"></i>
+      </a>
+      <a href="https://github.com/Kabrellemofack" target="_blank" class="contact-action-card" style="text-decoration:none;">
+        <div class="action-icon" style="background:rgba(255,255,255,0.04); border:1px solid var(--border); color:var(--text-mid);">
+          <i class="fab fa-github"></i>
+        </div>
+        <div class="action-info">
+          <div class="action-label">GitHub</div>
+          <div class="action-value">Kabrellemofack</div>
+        </div>
+        <i class="fas fa-arrow-right" style="margin-left:auto; color:var(--text-dim); font-size:0.8rem;"></i>
+      </a>
+      <a href="CV_DEV_LEMOFACK_TSAGUE_KABREL.pdf" download class="contact-action-card" style="text-decoration:none; border-color:rgba(251,191,36,0.2);">
+        <div class="action-icon" style="background:rgba(251,191,36,0.08); border:1px solid rgba(251,191,36,0.2); color:var(--accent3);">
+          <i class="fas fa-file-pdf"></i>
+        </div>
+        <div class="action-info">
+          <div class="action-label">Curriculum Vitæ</div>
+          <div class="action-value">Télécharger mon CV</div>
+        </div>
+        <i class="fas fa-download" style="margin-left:auto; color:var(--accent3); font-size:0.8rem;"></i>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span>© 2026 Kabrel Lemofack Tsague</span>
+  <span>Fait avec 💙 à Limoges, France</span>
+  <span style="display:flex;gap:16px;">
+    <a href="https://github.com/Kabrellemofack" target="_blank" style="color:var(--text-dim);text-decoration:none;transition:color 0.2s;" onmouseenter="this.style.color='var(--accent)'" onmouseleave="this.style.color='var(--text-dim)'"><i class="fab fa-github"></i></a>
+    <a href="https://www.linkedin.com/in/kabrel-lemofack" target="_blank" style="color:var(--text-dim);text-decoration:none;transition:color 0.2s;" onmouseenter="this.style.color='var(--accent)'" onmouseleave="this.style.color='var(--text-dim)'"><i class="fab fa-linkedin-in"></i></a>
+  </span>
+</footer>
+
+<script>
+// CURSOR
+const dot = document.getElementById('cursor-dot');
+const ring = document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; });
+function animCursor() {
+  rx += (mx-rx)*0.14; ry += (my-ry)*0.14;
+  dot.style.left=mx+'px'; dot.style.top=my+'px';
+  ring.style.left=rx+'px'; ring.style.top=ry+'px';
+  requestAnimationFrame(animCursor);
+}
+animCursor();
+document.querySelectorAll('a,button,.project-card,.skill-pill,.tech-chip,.edu-card,.contact-action-card').forEach(el => {
+  el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+  el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+});
+
+// PROGRESS BAR
+const pb = document.getElementById('progress-bar');
+window.addEventListener('scroll', () => {
+  const pct = window.scrollY / (document.body.scrollHeight - window.innerHeight) * 100;
+  pb.style.width = pct + '%';
+});
+
+// NAV SCROLL
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 50);
+  // Active nav
+  document.querySelectorAll('.nav-links a').forEach(a => {
+    const sec = document.querySelector(a.getAttribute('href'));
+    if (!sec) return;
+    const top = sec.getBoundingClientRect().top;
+    a.classList.toggle('active', top <= 100 && top > -sec.offsetHeight + 100);
+  });
+});
+
+// SCROLL REVEAL
+const observer = new IntersectionObserver(entries => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i * 70);
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// TYPEWRITER
+const words = ['Développeur Full-Stack', 'Power Apps Developer', 'E-santé Innovator', 'UI/UX Enthusiast'];
+let wi=0, ci=0, deleting=false;
+const typed = document.getElementById('typed-text');
+function typeLoop() {
+  const w = words[wi];
+  typed.textContent = deleting ? w.slice(0, ci--) : w.slice(0, ci++);
+  const delay = deleting ? 40 : 80;
+  if (!deleting && ci > w.length) { deleting=true; setTimeout(typeLoop, 1800); return; }
+  if (deleting && ci < 0) { deleting=false; wi=(wi+1)%words.length; ci=0; setTimeout(typeLoop, 500); return; }
+  setTimeout(typeLoop, delay);
+}
+typeLoop();
+
+// STATS COUNTER
+function countUp(el, target) {
+  let n=0; const step = Math.ceil(target/30);
+  const t = setInterval(() => {
+    n += step;
+    if (n >= target) { el.textContent=target; clearInterval(t); return; }
+    el.textContent = n;
+  }, 40);
+}
+const statsObs = new IntersectionObserver(entries => {
+  if (entries[0].isIntersecting) {
+    document.querySelectorAll('[data-count]').forEach(el => countUp(el, parseInt(el.dataset.count)));
+    statsObs.disconnect();
+  }
+}, { threshold: 0.5 });
+const profileCard = document.querySelector('.profile-card');
+if (profileCard) statsObs.observe(profileCard);
+</script>
+</body>
+</html>
